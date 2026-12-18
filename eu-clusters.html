@@ -37,6 +37,8 @@ svg.dim .hit:not(.sel){opacity:.35}
 .pop p{margin:0 0 8px}.pop p:last-child{margin:0}
 .pop ul{margin:0;padding:0 0 0 18px}
 .pop button{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:#F0F0F0;color:var(--ink);font:700 16px/28px "e-Ukraine",Arial,sans-serif;cursor:pointer;padding:0}
+.ibar{font-size:16px;line-height:24px;color:var(--txt);margin:16px 0 0;padding:12px 16px;border-left:4px solid var(--op);background:#fff;border-radius:0 8px 8px 0}
+.ibar:empty{display:none}
 .note{font-size:14px;line-height:20px;color:var(--mute);margin:16px 0 0}
 footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-top:1px solid var(--grid);padding-top:16px;margin-top:24px}
 .src{font-size:12px;line-height:16px;color:var(--mute)}.src a{color:inherit;text-decoration:underline}
@@ -56,6 +58,7 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
  .sub{font-size:16px;line-height:24px;margin-bottom:16px}
  .key{gap:8px 16px}
  .cards{grid-template-columns:1fr;gap:0}
+ .ibar{font-size:14px;line-height:20px}
  footer{flex-direction:column;align-items:stretch;gap:16px}
  .logo{width:224px;align-self:flex-end}
  .pop{width:min(300px,calc(100% - 32px))}
@@ -70,6 +73,7 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
 <ul class="cards" id="cards"></ul>
 <p class="hint">Tap a chapter number to see its name</p>
 <div id="wheel"></div>
+<p class="ibar" id="ibar"></p>
 <p class="note" id="note"></p>
 <div class="pop" id="pop" role="dialog" aria-live="polite" hidden><button type="button" aria-label="Close" id="popx">&times;</button><div id="popc"></div></div>
 <footer>
@@ -82,11 +86,12 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
    TO UPDATE: edit AS_OF and each cluster's status / date / detail below.
    status: "opened" or "not"   (both colours and the legend follow it)
    ===================================================================== */
-var AS_OF  = "Oct. 13, 2026";
+var AS_OF  = "Dec. 18, 2026";
 var THEME = (location.search.match(/theme=(\w+)/)||[])[1]||"status";   /* "status" (blue/gray) or "colors" (one colour per cluster) */
 var NEXT_SHORT = "";   /* date shown inside the wheel for clusters marked next:true; "" to hide */
 var NEXT_LABEL = "Next to open";   /* legend text for clusters marked next:true (dashed yellow arc); set "" to hide */
 var SOURCE = "Source: European Commission";
+var IBAR_NOTE = "To close chapters, Ukraine first needs to complete interim benchmarks on the rule of law (IBAR). It is expected to do this by mid-2027.";   /* "" to hide */
 var CLUSTERS = [
  {n:1, name:"Fundamentals", short:["Fundamentals"], status:"opened", date:"Opened June 15, 2026",
   detail:"Opened first, closed last"},
@@ -94,9 +99,9 @@ var CLUSTERS = [
   detail:""},
  {n:3, name:"Competitiveness & inclusive growth", short:["Competitiveness"], status:"opened", date:"Opened Oct. 13, 2026",
   detail:""},
- {n:4, name:"Green agenda & sustainable connectivity", short:["Green agenda"], status:"not", next:true, date:"Next to open, expected by end of 2026",
+ {n:4, name:"Green agenda & sustainable connectivity", short:["Green agenda"], status:"opened", date:"Opened Dec. 18, 2026",
   detail:""},
- {n:5, name:"Resources, agriculture & cohesion", short:["Resources"], status:"not", next:true, date:"Next to open, expected by end of 2026",
+ {n:5, name:"Resources, agriculture & cohesion", short:["Resources"], status:"opened", date:"Opened Dec. 18, 2026",
   detail:""},
  {n:6, name:"External relations", short:["External","relations"], status:"opened", date:"Opened July 14, 2026",
   detail:""}
@@ -113,6 +118,7 @@ var CH = {
 /* ===================================================================== */
 document.getElementById("sub").innerHTML="The 33 negotiating chapters, grouped into six clusters, as of "+AS_OF;
 document.getElementById("src").innerHTML=SOURCE;
+document.getElementById("ibar").textContent=IBAR_NOTE;
 document.getElementById("note").textContent="Chapters 34 (Institutions) and 35 (Other issues) are not part of any cluster and are dealt with at the end of the talks.";
 var COL={opened:{d:"var(--op)",l:"var(--opl)",n:"var(--op)",t:"var(--op)",ic:"#fff",bt:"#fff"},not:{d:"var(--no)",l:"var(--nol)",n:"var(--non)",t:"var(--ink)",ic:"#fff",bt:"#fff"}};
 var HUE={1:"#0B3CEA",2:"#F4C652",3:"#57ABFF",4:"#058896",5:"#F972A1",6:"#FC8447"};
@@ -174,7 +180,8 @@ function draw(){
  function sector(r0,r1,a0,a1){var p0=pol(r1,a0),p1=pol(r1,a1),p2=pol(r0,a1),p3=pol(r0,a0);
   return"M"+p0+"A"+r1+","+r1+" 0 0 1 "+p1+"L"+p2+"A"+r0+","+r0+" 0 0 0 "+p3+"Z"}
  box.innerHTML="";var svg=document.createElementNS(ns,"svg");svgEl=svg;box.appendChild(svg);
- svg.setAttribute("role","img");svg.setAttribute("aria-label","Wheel of the 33 EU negotiating chapters in six clusters. Opened: clusters 1 and 6. Not opened: clusters 2 to 5.");
+ var opN=CLUSTERS.filter(function(c){return c.status=="opened"}).map(function(c){return c.n}),noN=CLUSTERS.filter(function(c){return c.status!="opened"}).map(function(c){return c.n});
+ svg.setAttribute("role","img");svg.setAttribute("aria-label","Wheel of the 33 EU negotiating chapters in six clusters. Opened: "+(opN.length==6?"all six clusters":"clusters "+opN.join(", "))+"."+(noN.length?" Not opened: clusters "+noN.join(", ")+".":""));
  function el(n,a,p){var e=document.createElementNS(ns,n);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
  function T(x,y,s,a,p){var t=el("text",a,p);t.setAttribute("x",x);t.setAttribute("y",y);t.textContent=s;return t}
  var gW=el("g",{}),gL=el("g",{}),recs=[],th=GAP/2;
